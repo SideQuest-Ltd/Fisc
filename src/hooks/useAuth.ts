@@ -1,35 +1,64 @@
 import { useState, useEffect } from 'react';
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { auth } from '../lib/firebase';
-import { getUserProfile } from '../lib/firestore';
-import { UserProfile } from '../types';
+import { auth, firestore } from '../lib/firebase';
+import { ProfileData } from '../types';
 
+/**
+ * Custom hook that listens to Firebase Auth state changes and provides
+ * a real-time Firestore profile listener. Uses onSnapshot instead of
+ * a one-shot fetch so the auth gate reacts immediately when profile
+ * fields (e.g. onboarded) change.
+ */
 export default function useAuth() {
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const unsubscribe = auth().onAuthStateChanged(async (currentUser) => {
+    let profileUnsubscribe: (() => void) | null = null;
+
+    const authUnsubscribe = auth().onAuthStateChanged((currentUser) => {
       setUser(currentUser);
 
-      if (currentUser) {
-        try {
-          const userProfile = await getUserProfile(currentUser.uid);
-          setProfile(userProfile);
-        } catch (error) {
-          // Profile might not exist yet if the user just signed up
-          console.error('Error fetching user profile:', error);
-          setProfile(null);
-        }
-      } else {
-        setProfile(null);
+      // Clean up any existing profile listener
+      if (profileUnsubscribe) {
+        profileUnsubscribe();
+        profileUnsubscribe = null;
       }
 
-      setLoading(false);
+      if (currentUser) {
+        // Set up real-time profile listener
+        profileUnsubscribe = firestore()
+          .collection('users')
+          .doc(currentUser.uid)
+          .onSnapshot(
+            (doc) => {
+              if (doc.data()) {
+                setProfile(doc.data() as ProfileData);
+              } else {
+                // Profile doc doesn't exist yet (new signup)
+                setProfile(null);
+              }
+              setLoading(false);
+            },
+            (error) => {
+              console.error('Profile snapshot error in useAuth:', error);
+              setProfile(null);
+              setLoading(false);
+            }
+          );
+      } else {
+        setProfile(null);
+        setLoading(false);
+      }
     });
 
-    return unsubscribe;
+    return () => {
+      authUnsubscribe();
+      if (profileUnsubscribe) {
+        profileUnsubscribe();
+      }
+    };
   }, []);
 
   return { user, profile, loading };

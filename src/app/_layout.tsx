@@ -16,7 +16,7 @@ export default function RootLayout() {
 
     if (!user && !inAuthGroup) {
       router.replace('/(auth)/sign-in');
-    } else if (user && profile?.onboarded === false && !inOnboardingGroup) {
+    } else if (user && profile?.onboarded !== true && !inOnboardingGroup) {
       router.replace('/(onboarding)/quiz');
     } else if (user && profile?.onboarded === true && !inTabsGroup) {
       router.replace('/(tabs)/dashboard');

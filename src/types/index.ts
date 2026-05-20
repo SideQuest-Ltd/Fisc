@@ -1,3 +1,5 @@
+import { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
+
 export interface Transaction {
   id: string;
   type: "income" | "expense";
@@ -22,4 +24,31 @@ export interface UserProfile {
   onboarded: boolean;
   createdAt: string;
   budget: Budget;
+}
+
+// --- Quiz / Dashboard profile types ---
+
+export interface FixedExpenses {
+  rent: number;
+  car: number;
+  subscriptions: number;
+  other: number;
+}
+
+export interface ProfileData {
+  monthlyIncome: number;
+  currentSavings: number;
+  monthlySavingsGoal: number;
+  totalSavingsGoal: number;
+  fixedExpenses: FixedExpenses;
+  generalExpenses: number;
+  onboarded: boolean;
+  quizUpdatedAt?: FirebaseFirestoreTypes.Timestamp;
+}
+
+export interface ExtraEntry {
+  id: string;
+  amount: number;
+  label?: string;
+  date: FirebaseFirestoreTypes.Timestamp;
 }
