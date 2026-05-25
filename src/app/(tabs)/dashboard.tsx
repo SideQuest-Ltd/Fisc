@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import Svg, { Line, Circle, Polyline, Text as SvgText, Defs, Line as DashedLine } from 'react-native-svg';
+import Svg, { Line, Circle, Polyline, Text as SvgText, Defs, Line as DashedLine, Path } from 'react-native-svg';
 import { Colors } from '../../constants/colors';
 import useAuth from '../../hooks/useAuth';
 import { auth } from '../../lib/firebase';
@@ -140,32 +140,7 @@ export default function DashboardScreen() {
     setSpendingBusy(false);
   }, [user, spendingAmount, spendingLabel]);
 
-  const handleRetakeQuiz = () => {
-    if (!profile) return;
-    const fixed = profile.fixedExpenses || { rent: 0, car: 0, subscriptions: 0, other: 0 };
-    router.push({
-      pathname: '/(onboarding)/quiz',
-      params: {
-        monthlyIncome: String(profile.monthlyIncome ?? 0),
-        currentSavings: String(profile.currentSavings ?? 0),
-        monthlySavingsGoal: String(profile.monthlySavingsGoal ?? 0),
-        totalSavingsGoal: String(profile.totalSavingsGoal ?? 0),
-        fixedRent: String(fixed.rent ?? 0),
-        fixedCar: String(fixed.car ?? 0),
-        fixedSubscriptions: String(fixed.subscriptions ?? 0),
-        fixedOther: String(fixed.other ?? 0),
-        generalExpenses: String(profile.generalExpenses ?? 0),
-      },
-    });
-  };
 
-  const handleSignOut = async () => {
-    try {
-      await auth().signOut();
-    } catch (error) {
-      console.error('Error signing out:', error);
-    }
-  };
 
   // ---------------------------------------------------------------------------
   // Loading state
@@ -258,8 +233,11 @@ export default function DashboardScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Dashboard</Text>
-        <TouchableOpacity onPress={handleRetakeQuiz}>
-          <Text style={styles.retakeLink}>Retake Quiz</Text>
+        <TouchableOpacity onPress={() => router.push('/settings')} style={styles.settingsButton}>
+          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={Colors.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <Circle cx="12" cy="12" r="3" />
+            <Path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </Svg>
         </TouchableOpacity>
       </View>
 
@@ -486,16 +464,7 @@ export default function DashboardScreen() {
         )}
       </View>
 
-      {/* 5. Bottom actions */}
-      <View style={styles.bottomActions}>
-        <TouchableOpacity style={styles.retakeButton} onPress={handleRetakeQuiz}>
-          <Text style={styles.retakeButtonText}>Retake Quiz</Text>
-        </TouchableOpacity>
 
-        <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
-          <Text style={styles.signOutButtonText}>Sign Out</Text>
-        </TouchableOpacity>
-      </View>
     </ScrollView>
   );
 }
@@ -541,11 +510,9 @@ const styles = StyleSheet.create({
     letterSpacing: -0.24,
     color: Colors.primary,
   },
-  retakeLink: {
-    fontFamily: 'Geist',
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.secondary,
+  settingsButton: {
+    padding: 8,
+    marginRight: -8,
   },
 
   // Card
@@ -684,35 +651,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-
-  // Bottom actions
-  bottomActions: {
-    marginTop: 16,
-    gap: 12,
-  },
-  retakeButton: {
-    borderWidth: 1,
-    borderColor: Colors.primary,
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  retakeButtonText: {
-    fontFamily: 'Geist',
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.primary,
-  },
-  signOutButton: {
-    backgroundColor: Colors.expense,
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  signOutButtonText: {
-    fontFamily: 'Geist',
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.card,
-  },
+  // Bottom actions (removed unused styles)
 });

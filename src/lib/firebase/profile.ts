@@ -26,6 +26,18 @@ export const saveProfile = async (
 };
 
 /**
+ * Reset user profile onboarded status to false.
+ */
+export const resetOnboarding = async (uid: string): Promise<void> => {
+  await firestore().collection('users').doc(uid).set(
+    {
+      onboarded: false,
+    },
+    { merge: true }
+  );
+};
+
+/**
  * One-shot fetch of the user's profile document.
  */
 export const getProfile = async (uid: string): Promise<ProfileData | null> => {

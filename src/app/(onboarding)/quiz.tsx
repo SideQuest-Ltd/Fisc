@@ -15,6 +15,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Colors } from '../../constants/colors';
 import { auth } from '../../lib/firebase';
 import { saveProfile } from '../../lib/firebase/profile';
+import useAuth from '../../hooks/useAuth';
 
 const TOTAL_STEPS = 5;
 
@@ -63,6 +64,9 @@ export default function QuizScreen() {
   // Animated progress width
   const [progressAnim] = useState(() => new Animated.Value(1 / TOTAL_STEPS));
 
+  const { profile, loading: authLoading } = useAuth();
+  const [profileLoaded, setProfileLoaded] = useState(false);
+
   // --- Form state ---
   const [monthlyIncome, setMonthlyIncome] = useState(params.monthlyIncome ?? '');
   const [currentSavings, setCurrentSavings] = useState(params.currentSavings ?? '');
@@ -74,6 +78,26 @@ export default function QuizScreen() {
   const [fixedOther, setFixedOther] = useState(params.fixedOther ?? '');
   const [generalExpenses, setGeneralExpenses] = useState(params.generalExpenses ?? '');
 
+  useEffect(() => {
+    if (!authLoading && profile && !profileLoaded) {
+      if (profile.monthlyIncome !== undefined) setMonthlyIncome(String(profile.monthlyIncome));
+      if (profile.currentSavings !== undefined) setCurrentSavings(String(profile.currentSavings));
+      if (profile.monthlySavingsGoal !== undefined) setMonthlySavingsGoal(String(profile.monthlySavingsGoal));
+      if (profile.totalSavingsGoal !== undefined) setTotalSavingsGoal(String(profile.totalSavingsGoal));
+      
+      const fixed = profile.fixedExpenses;
+      if (fixed) {
+        if (fixed.rent !== undefined) setFixedRent(String(fixed.rent));
+        if (fixed.car !== undefined) setFixedCar(String(fixed.car));
+        if (fixed.subscriptions !== undefined) setFixedSubscriptions(String(fixed.subscriptions));
+        if (fixed.other !== undefined) setFixedOther(String(fixed.other));
+      }
+      
+      if (profile.generalExpenses !== undefined) setGeneralExpenses(String(profile.generalExpenses));
+      setProfileLoaded(true);
+    }
+  }, [profile, authLoading, profileLoaded]);
+
   // Animate progress bar when step changes
   useEffect(() => {
     Animated.timing(progressAnim, {
@@ -82,6 +106,14 @@ export default function QuizScreen() {
       useNativeDriver: false,
     }).start();
   }, [step]);
+
+  if (authLoading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color={Colors.secondary} />
+      </View>
+    );
+  }
 
   // Fixed expenses running total
   const fixedTotal =
@@ -571,5 +603,11 @@ const styles = StyleSheet.create({
     color: Colors.error,
     textAlign: 'center',
     marginTop: 8,
+  },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.background,
   },
 });
