@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -11,11 +12,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Colors } from '../../constants/colors';
+import useAuth from '../../hooks/useAuth';
 import { auth } from '../../lib/firebase';
 import { saveProfile } from '../../lib/firebase/profile';
-import useAuth from '../../hooks/useAuth';
 
 const TOTAL_STEPS = 5;
 
@@ -84,7 +84,7 @@ export default function QuizScreen() {
       if (profile.currentSavings !== undefined) setCurrentSavings(String(profile.currentSavings));
       if (profile.monthlySavingsGoal !== undefined) setMonthlySavingsGoal(String(profile.monthlySavingsGoal));
       if (profile.totalSavingsGoal !== undefined) setTotalSavingsGoal(String(profile.totalSavingsGoal));
-      
+
       const fixed = profile.fixedExpenses;
       if (fixed) {
         if (fixed.rent !== undefined) setFixedRent(String(fixed.rent));
@@ -92,7 +92,7 @@ export default function QuizScreen() {
         if (fixed.subscriptions !== undefined) setFixedSubscriptions(String(fixed.subscriptions));
         if (fixed.other !== undefined) setFixedOther(String(fixed.other));
       }
-      
+
       if (profile.generalExpenses !== undefined) setGeneralExpenses(String(profile.generalExpenses));
       setProfileLoaded(true);
     }
@@ -193,7 +193,7 @@ export default function QuizScreen() {
         keyboardType="decimal-pad"
         placeholder={placeholder}
         placeholderTextColor={Colors.outline}
-        returnKeyType="done"
+      //returnKeyType="done"
       />
     </View>
   );
