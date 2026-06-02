@@ -1,0 +1,36 @@
+{
+  "cli": {
+    "version": ">= 20.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "env": {
+          "RCT_USE_PREBUILT_RNCORE": "0"
+        }
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "ios": {
+        "env": {
+          "RCT_USE_PREBUILT_RNCORE": "0"
+        }
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "ios": {
+        "env": {
+          "RCT_USE_PREBUILT_RNCORE": "0"
+        }
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
