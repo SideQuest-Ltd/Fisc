@@ -204,7 +204,7 @@ export default function QuizScreen() {
       case 0:
         return (
           <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>Your income</Text>
+            <Text style={styles.stepTitle}>Your monthly income</Text>
             <Text style={styles.stepSubtitle}>
               How much do you earn each month?
             </Text>
