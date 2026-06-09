@@ -21,6 +21,9 @@ import {
   addExtraSpend,
   sumFixedExpenses,
 } from '../../lib/firebase/profile';
+import { markGoalCompleted } from '../../lib/firebase/goals';
+import { useGoals } from '../../hooks/useGoals';
+import { GoalCard } from '../../components/GoalCard';
 import { ProfileData, ExtraEntry } from '../../types';
 
 // ---------------------------------------------------------------------------
@@ -45,6 +48,9 @@ export default function DashboardScreen() {
   const [extraSavings, setExtraSavings] = useState<ExtraEntry[]>([]);
   const [extraSpending, setExtraSpending] = useState<ExtraEntry[]>([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
+
+  // Goals
+  const { goals, loading: goalsLoading } = useGoals(user?.uid);
 
   // Extra saving form
   const [savingAmount, setSavingAmount] = useState('');
@@ -139,6 +145,18 @@ export default function DashboardScreen() {
     }
     setSpendingBusy(false);
   }, [user, spendingAmount, spendingLabel]);
+
+  const handleMarkComplete = useCallback(
+    async (goal: { id: string }) => {
+      if (!user) return;
+      try {
+        await markGoalCompleted(user.uid, goal.id);
+      } catch (e) {
+        console.error('Error marking goal complete:', e);
+      }
+    },
+    [user],
+  );
 
 
 
@@ -347,7 +365,46 @@ export default function DashboardScreen() {
         </View>
       </View>
 
-      {/* 2. Current Savings Card */}
+      {/* 2. Your Goals Section */}
+      <View style={styles.goalsSection}>
+        <View style={styles.goalsSectionHeader}>
+          <Text style={styles.sectionTitle}>Your Goals</Text>
+          <TouchableOpacity
+            style={styles.addGoalButton}
+            onPress={() => router.push('/add-goal')}
+          >
+            <Text style={styles.addGoalButtonText}>+ Add Goal</Text>
+          </TouchableOpacity>
+        </View>
+
+        {goalsLoading ? (
+          <View style={styles.goalsLoading}>
+            <ActivityIndicator size="small" color={Colors.secondary} />
+          </View>
+        ) : goals.length === 0 ? (
+          <TouchableOpacity
+            style={styles.emptyGoalsCard}
+            activeOpacity={0.7}
+            onPress={() => router.push('/add-goal')}
+          >
+            <Text style={styles.emptyGoalsIcon}>🎯</Text>
+            <Text style={styles.emptyGoalsTitle}>No goals yet</Text>
+            <Text style={styles.emptyGoalsSubtitle}>
+              Tap to create your first savings goal
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          goals.map((goal) => (
+            <GoalCard
+              key={goal.id}
+              goal={goal}
+              onComplete={handleMarkComplete}
+            />
+          ))
+        )}
+      </View>
+
+      {/* 3. Current Savings Card */}
       <View style={styles.card}>
         <Text style={styles.savingsAmount}>{fmtCurrency(profile.currentSavings ?? 0)}</Text>
         <Text style={styles.savingsLabel}>Current Savings</Text>
@@ -649,7 +706,58 @@ const styles = StyleSheet.create({
   entryAmount: {
     fontFamily: 'Geist',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '600' as const,
   },
-  // Bottom actions (removed unused styles)
+
+  // Goals section
+  goalsSection: {
+    marginBottom: 16,
+  },
+  goalsSectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  addGoalButton: {
+    backgroundColor: Colors.secondary,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+  },
+  addGoalButtonText: {
+    fontFamily: 'Geist',
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.onSecondary,
+  },
+  goalsLoading: {
+    paddingVertical: 24,
+    alignItems: 'center',
+  },
+  emptyGoalsCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 16,
+    padding: 32,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    borderStyle: 'dashed',
+  },
+  emptyGoalsIcon: {
+    fontSize: 32,
+    marginBottom: 10,
+  },
+  emptyGoalsTitle: {
+    fontFamily: 'Geist',
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.text,
+    marginBottom: 4,
+  },
+  emptyGoalsSubtitle: {
+    fontFamily: 'Inter',
+    fontSize: 14,
+    color: Colors.muted,
+  },
 });

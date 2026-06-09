@@ -52,3 +52,18 @@ export interface ExtraEntry {
   label?: string;
   date: FirebaseFirestoreTypes.Timestamp;
 }
+
+// --- Multi-goal types ---
+
+export type GoalTemplate = 'emergency' | 'trip' | 'debt' | 'custom';
+
+export interface Goal {
+  id: string;
+  name: string;
+  targetAmount: number;
+  monthlyAllocation: number;
+  templateType: GoalTemplate;
+  createdAt: FirebaseFirestoreTypes.Timestamp;
+  deadline?: FirebaseFirestoreTypes.Timestamp;
+  completedAt?: FirebaseFirestoreTypes.Timestamp;
+}

@@ -14,12 +14,13 @@ export default function RootLayout() {
     const inOnboardingGroup = segments[0] === '(onboarding)';
     const inTabsGroup = segments[0] === '(tabs)';
     const inSettingsRoute = segments[0] === 'settings';
+    const inAddGoalRoute = segments[0] === 'add-goal';
 
     if (!user && !inAuthGroup) {
       router.replace('/(auth)/sign-in');
     } else if (user && profile?.onboarded !== true && !inOnboardingGroup) {
       router.replace('/(onboarding)/quiz');
-    } else if (user && profile?.onboarded === true && !inTabsGroup && !inSettingsRoute) {
+    } else if (user && profile?.onboarded === true && !inTabsGroup && !inSettingsRoute && !inAddGoalRoute) {
       router.replace('/(tabs)/dashboard');
     }
   }, [user, profile, loading, segments]);
